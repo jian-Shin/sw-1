@@ -566,27 +566,47 @@
             </div>
 
             <!-- 2 Featured Activities -->
-            <div class="grid sm:grid-cols-2 gap-6">
-                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 flex items-center gap-6 shadow-lg">
-                    <div class="w-16 h-16 rounded-2xl bg-pingpong-yellow text-pingpong-dark flex items-center justify-center text-3xl shrink-0">
-                        <i class="fa-solid fa-music"></i>
+            <div class="grid md:grid-cols-2 gap-6">
+                <article class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+                    <div class="flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-2xl bg-pingpong-yellow text-pingpong-dark flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-music"></i>
+                        </div>
+                        <div>
+                            <div class="text-pingpong-yellow text-xs font-bold mb-1">ACTIVITY 01</div>
+                            <h3 class="text-2xl font-bold">핑퐁 군무</h3>
+                            <p class="text-slate-300 text-sm mt-1">모션 코딩을 활용해 음악에 맞춰 여러 대의 로봇이 함께 춤을 춥니다.</p>
+                        </div>
                     </div>
-                    <div>
-                        <div class="text-pingpong-yellow text-xs font-bold mb-1">ACTIVITY 01</div>
-                        <h3 class="text-2xl font-bold">핑퐁 군무</h3>
-                        <p class="text-slate-300 text-sm mt-1">모션 코딩을 활용해 음악에 맞춰 여러 대의 로봇이 함께 춤을 춥니다.</p>
+                    <div class="mt-5 rounded-2xl overflow-hidden bg-black aspect-video shadow-inner">
+                        <video class="w-full h-full object-contain" controls preload="metadata" playsinline
+                               aria-label="핑퐁로봇 군무 영상">
+                            <source src="videos/pingpong-dance.mp4" type="video/mp4">
+                            브라우저가 동영상을 지원하지 않아요.
+                        </video>
                     </div>
-                </div>
-                <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-pingpong-dark rounded-3xl p-8 flex items-center gap-6 shadow-lg">
-                    <div class="w-16 h-16 rounded-2xl bg-pingpong-dark text-pingpong-yellow flex items-center justify-center text-3xl shrink-0">
-                        <i class="fa-regular fa-futbol"></i>
+                    <p class="mt-3 text-xs text-slate-400"><i class="fa-solid fa-circle-play mr-1"></i> 재생 버튼을 눌러 군무 영상을 확인해 보세요.</p>
+                </article>
+                <article class="bg-gradient-to-br from-amber-500 to-amber-600 text-pingpong-dark rounded-3xl p-6 sm:p-8 shadow-lg">
+                    <div class="flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-2xl bg-pingpong-dark text-pingpong-yellow flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-regular fa-futbol"></i>
+                        </div>
+                        <div>
+                            <div class="text-slate-900/70 text-xs font-bold mb-1">ACTIVITY 02</div>
+                            <h3 class="text-2xl font-black">핑퐁 축구</h3>
+                            <p class="text-slate-900 text-sm font-medium mt-1">조이스틱과 속도 조절을 이용해 팀원들과 박진감 넘치는 로봇 축구를 즐깁니다.</p>
+                        </div>
                     </div>
-                    <div>
-                        <div class="text-slate-900/70 text-xs font-bold mb-1">ACTIVITY 02</div>
-                        <h3 class="text-2xl font-black">핑퐁 축구</h3>
-                        <p class="text-slate-900 text-sm font-medium mt-1">조이스틱과 속도 조절을 이용해 팀원들과 박진감 넘치는 로봇 축구를 즐깁니다.</p>
+                    <div class="mt-5 rounded-2xl overflow-hidden bg-black aspect-video shadow-inner">
+                        <video class="w-full h-full object-contain" controls preload="metadata" playsinline
+                               aria-label="핑퐁로봇 축구 영상">
+                            <source src="videos/pingpong-soccer.mp4" type="video/mp4">
+                            브라우저가 동영상을 지원하지 않아요.
+                        </video>
                     </div>
-                </div>
+                    <p class="mt-3 text-xs text-slate-900/70 font-medium"><i class="fa-solid fa-circle-play mr-1"></i> 재생 버튼을 눌러 축구 영상을 확인해 보세요.</p>
+                </article>
             </div>
 
             <!-- Auto Car Prep & Connection -->
