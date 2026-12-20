@@ -98,6 +98,10 @@
             main { padding-top: 0 !important; }
             body { background: #fff; }
         }
+
+        .sim-step { padding: 4px 10px; border-radius: 9999px; background: #1E293B; border: 1px solid #334155; color: #94A3B8; font-size: 11px; font-weight: 700; transition: all .25s ease; }
+        .sim-step.active { background: #FFC107; border-color: #FFC107; color: #0F172A; transform: scale(1.08); }
+        .sim-step.done { background: rgba(16,185,129,.18); border-color: rgba(52,211,153,.5); color: #6EE7B7; }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-amber-300 selection:text-slate-900">
@@ -532,8 +536,10 @@
                                 </button>
                             </div>
 
+                            <div id="sim-steps" class="flex flex-wrap gap-1.5 min-h-[26px]" aria-label="실행 순서"></div>
+
                             <div class="flex items-center justify-between pt-2">
-                                <span id="sim-status" class="text-xs font-medium text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> 도형을 선택하여 실행해 보세요.</span>
+                                <span id="sim-status" aria-live="polite" class="text-xs font-medium text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> 도형을 선택하여 실행해 보세요.</span>
                                 <button type="button" onclick="resetCanvas()" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold transition-colors">
                                     <i class="fa-solid fa-rotate-left mr-1"></i> 지우기
                                 </button>
@@ -755,144 +761,217 @@
         const canvas = document.getElementById('drawing-canvas');
         const ctx = canvas.getContext('2d');
         const statusEl = document.getElementById('sim-status');
+        const stepsEl = document.getElementById('sim-steps');
         let animId = null;
-
         let canvasW = 0, canvasH = 0;
+        let simAutoPlayed = false;
+        let simInteracted = false;
+
         function resizeCanvas() {
             const rect = canvas.parentElement.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvasW = rect.width;
             canvasH = rect.height;
-            canvasW = Math.round(rect.width * dpr);
-            canvasH = Math.round(rect.height * dpr);
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             drawGrid();
         }
 
         function drawGrid() {
             ctx.clearRect(0, 0, canvasW, canvasH);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvasW, canvasH);
             ctx.strokeStyle = '#E2E8F0';
             ctx.lineWidth = 1;
             const step = 30;
             for (let x = 0; x < canvasW; x += step) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvasH);
-                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasH); ctx.stroke();
             }
             for (let y = 0; y < canvasH; y += step) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke();
+            }
+        }
+
+        function drawScene(points, robot) {
+            drawGrid();
+            if (points.length > 1) {
+                ctx.strokeStyle = '#0F172A';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
                 ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvasW, y);
+                ctx.moveTo(points[0].x, points[0].y);
+                points.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
                 ctx.stroke();
             }
+            if (points.length > 0) {
+                ctx.fillStyle = '#10B981';
+                ctx.beginPath();
+                ctx.arc(points[0].x, points[0].y, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            if (!robot) return;
+            ctx.save();
+            ctx.translate(robot.x, robot.y);
+            ctx.rotate(robot.angle);
+            ctx.shadowColor = 'rgba(15,23,42,.35)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 3;
+            ctx.fillStyle = '#FFC107';
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(-17, -17, 34, 34, 8); else ctx.rect(-17, -17, 34, 34);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath();
+            ctx.moveTo(11, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+            if (robot.penDown) {
+                ctx.fillStyle = '#DC2626';
+                ctx.beginPath();
+                ctx.arc(robot.x, robot.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function getMission(type) {
+            const cx = canvasW / 2, cy = canvasH / 2;
+            const base = Math.min(canvasW, canvasH);
+            const missions = {
+                square:   { name: '사각형', sides: 4, turn: 90,   turnLabel: 90,  stepLen: base * 0.46,
+                            startX: cx - base * 0.23, startY: cy + base * 0.23, startAngle: -Math.PI / 2 },
+                triangle: { name: '삼각형', sides: 3, turn: -120, turnLabel: 130, stepLen: base * 0.52,
+                            startX: cx - base * 0.26, startY: cy + base * 0.20, startAngle: 0 },
+                star:     { name: '별 모양', sides: 5, turn: 144,  turnLabel: 146, stepLen: base * 0.60,
+                            startX: cx - base * 0.30, startY: cy - base * 0.10, startAngle: 0 }
+            };
+            return missions[type] || missions.square;
+        }
+
+        function buildSteps(mission) {
+            const labels = ['펜 내림'];
+            for (let i = 0; i < mission.sides; i++) {
+                labels.push('5cm 전진', mission.turnLabel + '° 회전');
+            }
+            labels.push('펜 올림');
+            stepsEl.innerHTML = labels.map((label, i) =>
+                '<span class="sim-step" data-step="' + i + '">' + label + '</span>').join('');
+            return labels.length;
+        }
+
+        function setActiveStep(index) {
+            stepsEl.querySelectorAll('.sim-step').forEach(el => {
+                const i = Number(el.dataset.step);
+                el.classList.toggle('active', i === index);
+                el.classList.toggle('done', i < index);
+            });
         }
 
         function resetCanvas() {
             if (animId) cancelAnimationFrame(animId);
+            animId = null;
             drawGrid();
+            stepsEl.innerHTML = '';
             statusEl.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> 도형을 선택하여 실행해 보세요.';
         }
 
-        function runMission(type) {
+        function runMission(type, isAuto) {
+            if (!isAuto) simInteracted = true;
             if (animId) cancelAnimationFrame(animId);
-            drawGrid();
+            if (!canvasW || !canvasH) resizeCanvas();
 
-            let sides = 4, angleDeg = 90, stepLen = 110, startX, startY, label = '';
-            const cx = canvasW / 2;
-            const cy = canvasH / 2;
+            const mission = getMission(type);
+            const totalSteps = buildSteps(mission);
+            const turnRad = mission.turn * Math.PI / 180;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            if (type === 'square') {
-                sides = 4; angleDeg = 90; stepLen = Math.min(canvasW, canvasH) * 0.42;
-                startX = cx - stepLen / 2;
-                startY = cy + stepLen / 2;
-                label = '사각형(5cm - 90° × 4회)';
-            } else if (type === 'triangle') {
-                sides = 3; angleDeg = 120; // Visual closed triangle
-                stepLen = Math.min(canvasW, canvasH) * 0.48;
-                startX = cx - stepLen / 2;
-                startY = cy + stepLen * 0.35;
-                label = '삼각형(5cm - 130° × 3회)';
-            } else if (type === 'star') {
-                sides = 5; angleDeg = 144; // Visual closed 5-point star
-                stepLen = Math.min(canvasW, canvasH) * 0.56;
-                startX = cx - stepLen / 2;
-                startY = cy - stepLen * 0.1;
-                label = '별5센티(5cm - 146° × 5회)';
+            // 실행 단계 큐: 펜 내림 → (전진 → 회전) 반복 → 펜 올림
+            const phases = [{ kind: 'penDown', duration: 450, step: 0 }];
+            let x = mission.startX, y = mission.startY, angle = mission.startAngle;
+            const points = [{ x, y }];
+            for (let i = 0; i < mission.sides; i++) {
+                const nx = x + Math.cos(angle) * mission.stepLen;
+                const ny = y + Math.sin(angle) * mission.stepLen;
+                phases.push({ kind: 'move', duration: 950, step: 1 + i * 2,
+                              fromX: x, fromY: y, toX: nx, toY: ny, angle });
+                phases.push({ kind: 'turn', duration: 500, step: 2 + i * 2,
+                              x: nx, y: ny, fromAngle: angle, toAngle: angle + turnRad });
+                points.push({ x: nx, y: ny });
+                x = nx; y = ny; angle += turnRad;
+            }
+            phases.push({ kind: 'penUp', duration: 450, step: totalSteps - 1, x, y, angle });
+
+            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> ' +
+                mission.name + ' 그리는 중... 로봇이 움직이는 모습을 지켜보세요!';
+
+            if (reduced) {
+                setActiveStep(totalSteps);
+                drawScene(points, { x, y, angle, penDown: false });
+                statusEl.innerHTML = '<i class="fa-solid fa-check mr-1"></i> ' + mission.name + ' 완성!';
+                return;
             }
 
-            statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> ${label} 실행 중...`;
+            let phaseIndex = 0;
+            let phaseStart = null;
+            const drawn = [points[0]];
 
-            let currentSide = 0;
-            let progress = 0;
-            const speed = 0.025;
-            let x = startX, y = startY;
-            let angle = (type === 'star') ? 0 : (type === 'triangle' ? 0 : -Math.PI / 2);
+            function animate(now) {
+                if (phaseStart === null) phaseStart = now;
+                const phase = phases[phaseIndex];
+                const progress = Math.min((now - phaseStart) / phase.duration, 1);
+                const ease = progress < .5 ? 2 * progress * progress
+                                           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+                setActiveStep(phase.step);
 
-            const pathPoints = [{ x, y }];
-
-            function animate() {
-                if (currentSide >= sides) {
-                    statusEl.innerHTML = `<i class="fa-solid fa-check mr-1"></i> ${label} 완료!`;
-                    return;
+                if (phase.kind === 'penDown') {
+                    drawScene(drawn, { x: mission.startX, y: mission.startY,
+                                       angle: mission.startAngle, penDown: progress > .5 });
+                } else if (phase.kind === 'move') {
+                    const rx = phase.fromX + (phase.toX - phase.fromX) * ease;
+                    const ry = phase.fromY + (phase.toY - phase.fromY) * ease;
+                    drawScene(drawn.concat([{ x: rx, y: ry }]),
+                              { x: rx, y: ry, angle: phase.angle, penDown: true });
+                } else if (phase.kind === 'turn') {
+                    drawScene(drawn, { x: phase.x, y: phase.y,
+                        angle: phase.fromAngle + (phase.toAngle - phase.fromAngle) * ease,
+                        penDown: true });
+                } else if (phase.kind === 'penUp') {
+                    drawScene(drawn, { x: phase.x, y: phase.y, angle: phase.angle,
+                                       penDown: progress < .5 });
                 }
-
-                progress += speed;
-                const dist = stepLen * Math.min(progress, 1);
-                const nx = x + Math.cos(angle) * dist;
-                const ny = y + Math.sin(angle) * dist;
-
-                drawGrid();
-
-                // Draw completed path
-                ctx.strokeStyle = '#0F172A';
-                ctx.lineWidth = 4;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.beginPath();
-                ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
-                for (let i = 1; i < pathPoints.length; i++) {
-                    ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
-                }
-                ctx.lineTo(nx, ny);
-                ctx.stroke();
-
-                // Draw Bot Indicator
-                ctx.save();
-                ctx.translate(nx, ny);
-                ctx.rotate(angle);
-                ctx.fillStyle = '#FFC107';
-                ctx.strokeStyle = '#0F172A';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.roundRect(-14, -14, 28, 28, 6);
-                ctx.fill();
-                ctx.stroke();
-                // Front arrow
-                ctx.fillStyle = '#0F172A';
-                ctx.beginPath();
-                ctx.moveTo(8, 0);
-                ctx.lineTo(-4, -6);
-                ctx.lineTo(-4, 6);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
 
                 if (progress >= 1) {
-                    x = nx;
-                    y = ny;
-                    pathPoints.push({ x, y });
-                    angle += (angleDeg * Math.PI) / 180;
-                    if (type === 'triangle') angle = (pathPoints.length - 1) * (-120 * Math.PI / 180);
-                    currentSide++;
-                    progress = 0;
+                    if (phase.kind === 'move') drawn.push({ x: phase.toX, y: phase.toY });
+                    phaseIndex++;
+                    phaseStart = null;
+                    if (phaseIndex >= phases.length) {
+                        setActiveStep(totalSteps);
+                        statusEl.innerHTML = '<i class="fa-solid fa-check mr-1"></i> ' +
+                            mission.name + ' 완성! 다른 도형도 실행해 보세요.';
+                        animId = null;
+                        return;
+                    }
                 }
-
                 animId = requestAnimationFrame(animate);
             }
-
-            animate();
+            animId = requestAnimationFrame(animate);
         }
+
+        // 시뮬레이터가 화면에 처음 보이면 사각형 그리기를 자동으로 보여줍니다.
+        const simObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !simAutoPlayed && !simInteracted) {
+                    simAutoPlayed = true;
+                    runMission('square', true);
+                }
+            });
+        }, { threshold: 0.35 });
+        simObserver.observe(document.getElementById('simulator'));
 
         // 5. Cleanup Checklist
         const checks = document.querySelectorAll('.cleanup-check');
