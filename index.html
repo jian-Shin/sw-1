@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬기로운 핑퐁로봇 AI·자율주행 체험</title>
+    <meta name="description" content="인공지능과 자율주행을 배우고 핑퐁로봇으로 직접 코딩하는 중고등학생 맞춤형 AI·로보틱스 체험 수업 페이지입니다.">
+    <meta name="theme-color" content="#0F172A">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="슬기로운 핑퐁로봇 AI·자율주행 체험">
+    <meta property="og:description" content="이론부터 드로잉봇 코딩, 오토카 확장 활동까지 단계별로 체험해 봅시다.">
+    <meta property="og:locale" content="ko_KR">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FFC107'/%3E%3Ctext x='50' y='68' font-size='52' font-weight='900' text-anchor='middle' fill='%230F172A' font-family='sans-serif'%3E%2B%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        pingpong: {
+                            yellow: '#FFC107',
+                            amber: '#F59E0B',
+                            dark: '#0F172A',
+                            charcoal: '#1E293B',
+                            light: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Utility Styles */
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+        }
+        .cube-led {
+            box-shadow: 0 0 12px currentColor;
+        }
+        /* Custom Range Slider for Autonomous Driving */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #F59E0B;
+            border: 3px solid #0F172A;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+
+        /* GitHub Pages 배포용 보완 */
+        section[id], div[id] { scroll-margin-top: 88px; }
+        :focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; border-radius: 6px; }
+        #reading-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: #FFC107; z-index: 60; transition: width .1s linear; }
+        #back-to-top { opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; transform: translateY(8px); }
+        #back-to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        label:has(.cleanup-check:checked) { border-color: #34D399 !important; background: rgba(6,78,59,.35); }
+        label:has(.cleanup-check:checked) .font-bold { color: #A7F3D0; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+        @media print {
+            header, #back-to-top, #reading-progress, #simulator { display: none !important; }
+            main { padding-top: 0 !important; }
+            body { background: #fff; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-300 selection:text-slate-900">
+    <div id="reading-progress" aria-hidden="true"></div>
+
+    <!-- 1. 헤더 & 네비게이션 -->
+    <header class="glass-nav fixed top-0 left-0 right-0 z-50 border-b border-slate-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo / Title -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-pingpong-yellow flex items-center justify-center text-pingpong-dark font-black text-lg shadow-md group-hover:rotate-6 transition-transform">
+                        <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <span class="font-bold text-base sm:text-lg tracking-tight">슬기로운 <span class="text-pingpong-yellow">핑퐁로봇</span> AI·자율주행 체험</span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+                    <a href="#hero" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow transition-colors">수업 안내</a>
+                    <a href="#lesson1" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow transition-colors">1교시(이론)</a>
+                    <a href="#lesson2" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow transition-colors">2교시(드로잉봇)</a>
+                    <a href="#lesson3" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow transition-colors">3교시(오토카 & 확장)</a>
+                    <a href="#cleanup" class="ml-2 px-4 py-2 rounded-lg bg-pingpong-yellow text-pingpong-dark font-bold hover:bg-amber-400 transition-colors">수업 후 정리</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg hover:bg-slate-800 text-slate-300" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-t border-slate-800 px-4 pt-2 pb-4 space-y-1">
+            <a href="#hero" class="block px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow">수업 안내</a>
+            <a href="#lesson1" class="block px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow">1교시 (이론 및 체험)</a>
+            <a href="#lesson2" class="block px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow">2교시 (드로잉봇 실습)</a>
+            <a href="#lesson3" class="block px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-pingpong-yellow">3교시 (오토카 & 확장활동)</a>
+            <a href="#cleanup" class="block px-3 py-2.5 rounded-lg bg-pingpong-yellow text-pingpong-dark font-bold mt-2 text-center">수업 후 정리</a>
+        </div>
+    </header>
+
+    <main class="pt-16">
+        <!-- 2. 히어로 섹션 & 수업 전 약속 -->
+        <section id="hero" class="relative bg-pingpong-dark text-white overflow-hidden">
+            <!-- Background Pattern -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#FFC107 1px, transparent 1px); background-size: 28px 28px;"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+                <div class="grid lg:grid-cols-12 gap-10 items-center">
+                    <!-- Hero Text -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-pingpong-yellow text-xs sm:text-sm font-semibold">
+                            <i class="fa-solid fa-graduation-cap"></i> 중고등학생 맞춤형 AI · 로보틱스 교육
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
+                            슬기로운 <span class="text-pingpong-yellow">핑퐁로봇</span><br>
+                            AI · 자율주행 체험
+                        </h1>
+                        <p class="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+                            인공지능과 자율주행을 배우고 핑퐁로봇으로 직접 코딩해요! 
+                            이론부터 드로잉봇 코딩, 오토카 확장 활동까지 단계별로 체험해 봅시다.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <a href="#lesson1" class="px-6 py-3 rounded-xl bg-pingpong-yellow text-pingpong-dark font-bold hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20 flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> 학습 시작하기
+                            </a>
+                            <a href="#simulator" class="px-6 py-3 rounded-xl bg-slate-800 text-white font-semibold border border-slate-700 hover:bg-slate-700 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-pen-nib"></i> 드로잉봇 시뮬레이터
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 수업 전 약속 카드 -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-2xl backdrop-blur">
+                            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-700">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-pingpong-yellow flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-handshake"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-bold text-lg text-white">원활한 수업을 위한 약속</h2>
+                                    <p class="text-xs text-slate-400">안전하고 즐거운 체험을 위해 꼭 지켜주세요</p>
+                                </div>
+                            </div>
+                            <ul class="space-y-4">
+                                <li class="flex items-start gap-3.5 bg-slate-900/60 p-4 rounded-xl border border-slate-700/60">
+                                    <div class="mt-0.5 w-7 h-7 rounded-full bg-pingpong-yellow text-pingpong-dark flex items-center justify-center shrink-0 text-sm font-bold">1</div>
+                                    <div>
+                                        <h3 class="font-bold text-sm text-amber-300">교구 정리하기</h3>
+                                        <p class="text-xs sm:text-sm text-slate-300 mt-1">활동이 끝나고 교구 정리는 <span class="text-white font-semibold underline decoration-amber-400">처음 상태 그대로</span> 정리해 주세요.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3.5 bg-slate-900/60 p-4 rounded-xl border border-slate-700/60">
+                                    <div class="mt-0.5 w-7 h-7 rounded-full bg-pingpong-yellow text-pingpong-dark flex items-center justify-center shrink-0 text-sm font-bold">2</div>
+                                    <div>
+                                        <h3 class="font-bold text-sm text-amber-300">큐브 전원 끄기</h3>
+                                        <p class="text-xs sm:text-sm text-slate-300 mt-1">수업 후 큐브의 <span class="text-white font-semibold">노란 버튼을 길게 눌러</span> 전원을 꺼주세요. (LED 불빛이 꺼지면 OFF 상태)</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 전체 목차 요약 바 -->
+                <div class="mt-12 pt-8 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                    <a href="#ai-intro" class="p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-colors">
+                        <div class="text-pingpong-yellow text-xs font-bold mb-1">01</div>
+                        <div class="text-sm font-medium">인공지능이란?</div>
+                    </a>
+                    <a href="#autonomous" class="p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-colors">
+                        <div class="text-pingpong-yellow text-xs font-bold mb-1">02</div>
+                        <div class="text-sm font-medium">자율주행이란?</div>
+                    </a>
+                    <a href="#cube-spec" class="p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-colors">
+                        <div class="text-pingpong-yellow text-xs font-bold mb-1">03</div>
+                        <div class="text-sm font-medium">핑퐁로봇 이해하기</div>
+                    </a>
+                    <a href="#lesson2" class="p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-colors">
+                        <div class="text-pingpong-yellow text-xs font-bold mb-1">04</div>
+                        <div class="text-sm font-medium">기본활동 (드로잉봇)</div>
+                    </a>
+                    <a href="#lesson3" class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-colors">
+                        <div class="text-pingpong-yellow text-xs font-bold mb-1">05</div>
+                        <div class="text-sm font-medium">확장활동 (오토카)</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 1교시: 이론 및 체험 -->
+        <section id="lesson1" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold tracking-wider uppercase mb-3">1교시 · 이론 및 체험</span>
+                <h2 class="text-3xl font-black text-slate-900">AI · 자율주행 · 핑퐁로봇 이해하기</h2>
+                <p class="text-slate-600 mt-3">인공지능의 개념부터 자율주행 기술의 발전 단계, 그리고 핑퐁큐브의 구조를 알아봅니다.</p>
+            </div>
+
+            <!-- 3-1. 인공지능(AI)이란? & AI 4단계 -->
+            <div id="ai-intro" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10">
+                <div class="grid lg:grid-cols-12 gap-8 items-start">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-pingpong-dark text-pingpong-yellow flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900">인공지능(AI, 人工知能)이란?</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            인간의 지적 능력을 컴퓨터·기계로 학습시켜 구현하는 과학기술입니다. 2000년대 들어 <span class="font-semibold text-slate-900">컴퓨팅 파워의 성장, 우수 알고리즘의 등장, 빅데이터 축적</span>으로 급격히 진보하였습니다.
+                        </p>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+                            <div class="text-xs font-bold text-amber-800 uppercase tracking-wide"><i class="fa-solid fa-lightbulb mr-1"></i> 학습의 예시 (Point!)</div>
+                            <ul class="text-sm text-slate-700 space-y-1.5">
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-paw text-amber-500"></i> 강아지 배변 활동 (반복 학습)</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-hand-scissors text-amber-500"></i> 엔트리 가위바위보 (기계학습)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Interactive AI 4 Levels -->
+                    <div class="lg:col-span-7">
+                        <h4 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-pingpong-yellow rounded-full"></span> 인공지능의 4단계 발전
+                        </h4>
+                        <!-- Tabs -->
+                        <div class="grid grid-cols-4 gap-2 mb-4" id="ai-tabs">
+                            <button type="button" data-level="1" class="ai-tab-btn py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-pingpong-dark text-pingpong-yellow shadow transition-all">Level 1</button>
+                            <button type="button" data-level="2" class="ai-tab-btn py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Level 2</button>
+                            <button type="button" data-level="3" class="ai-tab-btn py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Level 3</button>
+                            <button type="button" data-level="4" class="ai-tab-btn py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Level 4</button>
+                        </div>
+                        <!-- Content Display -->
+                        <div id="ai-content" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 min-h-[160px] flex flex-col justify-center transition-all">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="px-2.5 py-1 rounded-md bg-pingpong-yellow text-pingpong-dark font-black text-xs">01 LEVEL</span>
+                                <h5 class="text-lg font-bold text-slate-900">단순 제어 프로그램 탑재</h5>
+                            </div>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                가전제품 등에 탑재된 지극히 단순한 제어 프로그램으로서의 인공지능입니다. 정해진 규칙에 따라 작동합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-2. 자율주행차 5단계 & 순서도 -->
+            <div id="autonomous" class="space-y-8">
+                <div class="bg-pingpong-dark text-white rounded-3xl p-6 sm:p-10 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                        <div>
+                            <span class="text-pingpong-yellow text-xs font-bold tracking-wider uppercase">Autonomous Driving</span>
+                            <h3 class="text-2xl sm:text-3xl font-bold mt-1">자율주행차 5단계</h3>
+                            <p class="text-slate-400 text-sm mt-1">슬라이더를 움직여 단계별 자율주행 수준을 확인해 보세요.</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="ad-level-badge" class="inline-block px-4 py-1.5 rounded-full bg-pingpong-yellow text-pingpong-dark font-black text-lg">0단계</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider -->
+                    <div class="mb-6">
+                        <input type="range" id="ad-slider" aria-label="자율주행 단계 선택" min="0" max="5" step="1" value="0" class="w-full">
+                        <div class="flex justify-between text-xs text-slate-400 font-semibold mt-2 px-1">
+                            <span>0단계</span>
+                            <span>1단계</span>
+                            <span>2단계</span>
+                            <span>3단계</span>
+                            <span>4단계</span>
+                            <span>5단계</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Level Info Card -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
+                        <div id="ad-icon" class="w-16 h-16 rounded-2xl bg-amber-500/20 text-pingpong-yellow flex items-center justify-center text-3xl shrink-0">
+                            <i class="fa-solid fa-car-side"></i>
+                        </div>
+                        <div class="text-center sm:text-left">
+                            <h4 id="ad-title" class="text-xl font-bold text-white">0단계: 운전자가 직접 제어</h4>
+                            <p id="ad-desc" class="text-slate-300 mt-1 text-sm sm:text-base">모든 운전 조작(가속, 제동, 조향)을 운전자가 직접 수행하는 전통적인 차량입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 인공지능 자율주행 순서도 -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-pingpong-amber"></i> 인공지능 자율주행 순서도
+                    </h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
+                        <!-- Step 1 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 relative">
+                            <div class="text-xs font-black text-amber-600 mb-2">STEP 01</div>
+                            <h4 class="font-bold text-slate-900 mb-1">준비단계</h4>
+                            <p class="text-xs sm:text-sm text-slate-600">카메라 설정을 초기화하고 사물을 인식할 준비를 합니다.</p>
+                            <div class="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-pingpong-yellow text-pingpong-dark items-center justify-center z-10 text-xs shadow">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 relative">
+                            <div class="text-xs font-black text-amber-600 mb-2">STEP 02</div>
+                            <h4 class="font-bold text-slate-900 mb-1">주행시작</h4>
+                            <p class="text-xs sm:text-sm text-slate-600">사물 인식을 시작하며 정해진 속도로 주행합니다.</p>
+                            <div class="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-pingpong-yellow text-pingpong-dark items-center justify-center z-10 text-xs shadow">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 relative">
+                            <div class="text-xs font-black text-amber-600 mb-2">STEP 03</div>
+                            <h4 class="font-bold text-slate-900 mb-1">사물인식</h4>
+                            <p class="text-xs sm:text-sm text-slate-600">도로의 형태를 인식하여 직진 또는 회전합니다.</p>
+                            <div class="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-pingpong-yellow text-pingpong-dark items-center justify-center z-10 text-xs shadow">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 relative">
+                            <div class="text-xs font-black text-amber-700 mb-2">STEP 04</div>
+                            <h4 class="font-bold text-slate-900 mb-1">반복하기</h4>
+                            <p class="text-xs sm:text-sm text-slate-700">조건문을 무한으로 반복하며 트랙을 계속 주행합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-3. 핑퐁로봇(PingPong Cube) 제원 -->
+            <div id="cube-spec" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10">
+                <div class="flex flex-col md:flex-row gap-10 items-center">
+                    <!-- Visual Cube Representation -->
+                    <div class="w-full md:w-1/3 flex justify-center">
+                        <div class="relative w-48 h-48 bg-slate-900 rounded-3xl shadow-2xl border-4 border-slate-800 flex flex-col items-center justify-center p-6 transform hover:rotate-3 transition-transform">
+                            <!-- Yellow Power Button -->
+                            <div class="absolute top-5 left-5 w-6 h-4 rounded-sm bg-pingpong-yellow shadow-inner" title="노란색 전원 버튼"></div>
+                            <!-- LED Strip -->
+                            <div class="w-16 h-1.5 rounded-full bg-emerald-400 cube-led text-emerald-400 mb-4"></div>
+                            <!-- Plus Slot -->
+                            <div class="text-slate-700 text-6xl font-black select-none">+</div>
+                            <div class="text-[11px] font-bold tracking-widest text-slate-400 mt-4 uppercase">PingPong Cube</div>
+                        </div>
+                    </div>
+
+                    <!-- Specs Grid -->
+                    <div class="w-full md:w-2/3 space-y-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-900">핑퐁로봇(PingPong Cube) 제원</h3>
+                            <p class="text-slate-500 text-sm mt-1">하나의 큐브 안에 모터, 센서, CPU, 배터리가 모두 들어있는 모듈형 로봇입니다.</p>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold text-amber-600 mb-1"><i class="fa-solid fa-microchip mr-1"></i> 메인 모듈</div>
+                                <p class="text-sm text-slate-700">스탭모터, CPU보드, 배터리 포함</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold text-amber-600 mb-1"><i class="fa-solid fa-plug mr-1"></i> 확장성</div>
+                                <p class="text-sm text-slate-700">외부센서 확장포트, 모터 연결부 1개, '+'자 홈 5개</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold text-amber-600 mb-1"><i class="fa-solid fa-tower-broadcast mr-1"></i> 내장 센서/장치</div>
+                                <p class="text-sm text-slate-700">제어버튼, 자이로센서(무게중심), 근접센서(장애물 감지), 부저, 컬러 LED</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold text-amber-600 mb-1"><i class="fa-solid fa-ruler-combined mr-1"></i> 규격 및 배터리</div>
+                                <p class="text-sm text-slate-700">36×36×36mm, 48g<br>3.7V Lipo 300mAh</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 2교시: 기본활동 (드로잉봇 실습) -->
+        <section id="lesson2" class="bg-slate-100 py-16 lg:py-24 border-y border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                <div class="text-center max-w-2xl mx-auto">
+                    <span class="inline-block px-3 py-1 rounded-full bg-pingpong-dark text-pingpong-yellow text-xs font-bold tracking-wider uppercase mb-3">2교시 · 기본활동</span>
+                    <h2 class="text-3xl font-black text-slate-900">드로잉봇(Drawing Bot) 실습</h2>
+                    <p class="text-slate-600 mt-3">3개의 큐브를 조립해 연결하고, 모션 메이커로 도형을 코딩해 봅시다.</p>
+                </div>
+
+                <!-- 준비물 & 앱 연결 가이드 -->
+                <div class="grid lg:grid-cols-12 gap-8">
+                    <!-- 준비물 -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-box-open text-pingpong-amber"></i> 드로잉봇 준비물
+                        </h3>
+                        <ul class="space-y-3 text-sm text-slate-700">
+                            <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl"><span class="font-medium">핑퐁큐브</span><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">3개</span></li>
+                            <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl"><span class="font-medium">바퀴</span><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">2개</span></li>
+                            <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl"><span class="font-medium">판 (베이스)</span><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">1개</span></li>
+                            <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl"><span class="font-medium">연결 부품</span><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">3종</span></li>
+                            <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl"><span class="font-medium">펜</span><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">1개</span></li>
+                            <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl"><span class="font-medium">리벳 툴 (분해 도구)</span><span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-xs">공용</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- 앱 설치 및 연결 가이드 -->
+                    <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
+                            <i class="fa-brands fa-bluetooth-b text-blue-600"></i> 앱 설치 및 Drawing Bot (304) 연결 가이드
+                        </h3>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3">
+                                <div class="w-7 h-7 rounded-full bg-pingpong-dark text-pingpong-yellow font-bold text-xs flex items-center justify-center shrink-0">1</div>
+                                <p class="text-sm text-slate-700">Play 스토어에서 <strong>'PingPong Robot'</strong> 앱을 검색하여 설치합니다.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3">
+                                <div class="w-7 h-7 rounded-full bg-pingpong-dark text-pingpong-yellow font-bold text-xs flex items-center justify-center shrink-0">2</div>
+                                <p class="text-sm text-slate-700">스마트폰/태블릿의 <strong>위치 정보</strong>와 <strong>블루투스</strong>를 활성화합니다.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3">
+                                <div class="w-7 h-7 rounded-full bg-pingpong-dark text-pingpong-yellow font-bold text-xs flex items-center justify-center shrink-0">3</div>
+                                <p class="text-sm text-slate-700">앱 메뉴에서 <strong>그룹 번호(Group ID)</strong>를 설정하고 <strong>ON</strong>을 선택합니다.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3">
+                                <div class="w-7 h-7 rounded-full bg-pingpong-dark text-pingpong-yellow font-bold text-xs flex items-center justify-center shrink-0">4</div>
+                                <p class="text-sm text-slate-700">큐브 3개 그림을 선택한 뒤 <strong>'Drawing Bot (304)'</strong>을 선택합니다.</p>
+                            </div>
+                            <div class="sm:col-span-2 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex gap-3">
+                                    <div class="w-7 h-7 rounded-full bg-pingpong-yellow text-pingpong-dark font-bold text-xs flex items-center justify-center shrink-0">5</div>
+                                    <p class="text-sm text-slate-800">큐브 버튼을 순서대로 한 번 더 눌러 연결음과 함께 LED를 켭니다.</p>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-bold shrink-0">
+                                    <span class="px-2.5 py-1 rounded-full bg-red-500 text-white">1번 빨강</span>
+                                    <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white">2번 초록</span>
+                                    <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                                    <span class="px-2.5 py-1 rounded-full bg-blue-500 text-white">3번 파랑</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 모션 메이커 블록 설명 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">모션 메이커 코딩 블록 & 실습 활동</h3>
+                            <p class="text-sm text-slate-500">조종 연습 및 종이컵 넘어뜨리기, 도형 그리기 이후 모션 메이커를 활용합니다.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center text-xs font-bold">
+                        <div class="p-3 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-arrow-up text-pingpong-yellow text-lg mb-1.5 block"></i>앞으로 이동</div>
+                        <div class="p-3 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-arrow-down text-pingpong-yellow text-lg mb-1.5 block"></i>뒤로 이동</div>
+                        <div class="p-3 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-rotate-left text-pingpong-yellow text-lg mb-1.5 block"></i>왼쪽 회전</div>
+                        <div class="p-3 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-rotate-right text-pingpong-yellow text-lg mb-1.5 block"></i>오른쪽 회전</div>
+                        <div class="p-3 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-hourglass-half text-pingpong-yellow text-lg mb-1.5 block"></i>기다림</div>
+                        <div class="p-3 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-arrow-up-from-bracket text-pingpong-yellow text-lg mb-1.5 block"></i>펜 올림</div>
+                        <div class="p-3 rounded-xl bg-slate-900 text-white col-span-2 sm:col-span-1"><i class="fa-solid fa-pen text-pingpong-yellow text-lg mb-1.5 block"></i>펜 내림</div>
+                    </div>
+                </div>
+
+                <!-- 인터랙티브 HTML5 Canvas 시뮬레이터 -->
+                <div id="simulator" class="bg-pingpong-dark rounded-3xl p-6 sm:p-10 shadow-2xl text-white">
+                    <div class="flex flex-col lg:flex-row gap-8 items-center">
+                        <!-- Controls & Code Display -->
+                        <div class="w-full lg:w-5/12 space-y-6">
+                            <div>
+                                <span class="text-pingpong-yellow text-xs font-bold uppercase tracking-wider">Interactive Simulator</span>
+                                <h3 class="text-2xl font-bold mt-1">모션 코딩 시뮬레이터</h3>
+                                <p class="text-slate-400 text-sm mt-1">버튼을 눌러 드로잉봇이 실제로 도형을 그리는 과정을 확인하세요!</p>
+                            </div>
+
+                            <!-- Mission Buttons -->
+                            <div class="grid grid-cols-1 gap-3">
+                                <button type="button" onclick="runMission('square')" class="mission-btn text-left p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-pingpong-yellow transition-all flex items-center justify-between group">
+                                    <div>
+                                        <div class="font-bold text-white group-hover:text-pingpong-yellow">사각형 코딩 실행</div>
+                                        <div class="text-xs text-slate-400 mt-0.5">5cm 전진 - 90° 회전 × 4회</div>
+                                    </div>
+                                    <i class="fa-regular fa-square text-2xl text-pingpong-yellow"></i>
+                                </button>
+                                <button type="button" onclick="runMission('triangle')" class="mission-btn text-left p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-pingpong-yellow transition-all flex items-center justify-between group">
+                                    <div>
+                                        <div class="font-bold text-white group-hover:text-pingpong-yellow">삼각형 코딩 실행</div>
+                                        <div class="text-xs text-slate-400 mt-0.5">5cm 전진 - 130° 회전 × 3회</div>
+                                    </div>
+                                    <i class="fa-solid fa-play fa-rotate-270 text-2xl text-pingpong-yellow"></i>
+                                </button>
+                                <button type="button" onclick="runMission('star')" class="mission-btn text-left p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-pingpong-yellow transition-all flex items-center justify-between group">
+                                    <div>
+                                        <div class="font-bold text-white group-hover:text-pingpong-yellow">별 모양 (별5센티) 코딩 실행</div>
+                                        <div class="text-xs text-slate-400 mt-0.5">펜 내림 → (5cm 전진 - 146° 회전)×5 → 펜 올림</div>
+                                    </div>
+                                    <i class="fa-regular fa-star text-2xl text-pingpong-yellow"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2">
+                                <span id="sim-status" class="text-xs font-medium text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> 도형을 선택하여 실행해 보세요.</span>
+                                <button type="button" onclick="resetCanvas()" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> 지우기
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Area -->
+                        <div class="w-full lg:w-7/12">
+                            <div class="bg-white rounded-2xl overflow-hidden shadow-inner relative border-4 border-slate-700 aspect-[4/3] w-full">
+                                <canvas id="drawing-canvas" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 3교시: 확장활동 (오토카 & 핑퐁 군무·축구) -->
+        <section id="lesson3" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold tracking-wider uppercase mb-3">3교시 · 확장활동</span>
+                <h2 class="text-3xl font-black text-slate-900">오토카(Auto Car 201) & 팀 미션</h2>
+                <p class="text-slate-600 mt-3">두 개의 큐브로 오토카를 조립하고 핑퐁 군무와 핑퐁 축구에 도전해 보세요!</p>
+            </div>
+
+            <!-- 2 Featured Activities -->
+            <div class="grid sm:grid-cols-2 gap-6">
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 flex items-center gap-6 shadow-lg">
+                    <div class="w-16 h-16 rounded-2xl bg-pingpong-yellow text-pingpong-dark flex items-center justify-center text-3xl shrink-0">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                    <div>
+                        <div class="text-pingpong-yellow text-xs font-bold mb-1">ACTIVITY 01</div>
+                        <h3 class="text-2xl font-bold">핑퐁 군무</h3>
+                        <p class="text-slate-300 text-sm mt-1">모션 코딩을 활용해 음악에 맞춰 여러 대의 로봇이 함께 춤을 춥니다.</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-pingpong-dark rounded-3xl p-8 flex items-center gap-6 shadow-lg">
+                    <div class="w-16 h-16 rounded-2xl bg-pingpong-dark text-pingpong-yellow flex items-center justify-center text-3xl shrink-0">
+                        <i class="fa-regular fa-futbol"></i>
+                    </div>
+                    <div>
+                        <div class="text-slate-900/70 text-xs font-bold mb-1">ACTIVITY 02</div>
+                        <h3 class="text-2xl font-black">핑퐁 축구</h3>
+                        <p class="text-slate-900 text-sm font-medium mt-1">조이스틱과 속도 조절을 이용해 팀원들과 박진감 넘치는 로봇 축구를 즐깁니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto Car Prep & Connection -->
+            <div class="grid lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-car text-pingpong-amber"></i> 오토카(201) 준비물
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">큐브 2개</span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">바퀴 2개</span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">C2-13 (1개)</span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">C2-08 (1개)</span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">C2-07 (1개)</span>
+                        <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">MD-01 (2개)</span>
+                        <span class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-bold">PingPong App</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+                    <h3 class="text-lg font-bold text-slate-900">오토카 연결 & 조종 모드</h3>
+                    <div class="space-y-3 text-sm text-slate-700">
+                        <p class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <strong>연결 순서:</strong> 큐브 2개 그림 선택 → <strong>'Auto Car (201)'</strong> 선택 →
+                            <span class="inline-block px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold text-xs">1번 왼쪽(별 모양, 빨강 LED)</span> →
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-xs">2번 오른쪽(네모 모양, 초록 LED)</span>
+                        </p>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4 pt-1">
+                        <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                            <div class="flex items-center gap-2 text-pingpong-yellow font-bold mb-1"><i class="fa-solid fa-gamepad"></i> 방향키 모드</div>
+                            <p class="text-xs text-slate-300">상/하/좌/우 버튼으로 직관적인 방향 전환과 속도 슬라이더 조절</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                            <div class="flex items-center gap-2 text-pingpong-yellow font-bold mb-1"><i class="fa-solid fa-gauge-high"></i> 조이스틱 모드</div>
+                            <p class="text-xs text-slate-300">아날로그 조이스틱과 실시간 <strong>SPEED</strong> 숫자 계기판으로 정밀 운전</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 수업 후 정리 체크리스트 -->
+        <section id="cleanup" class="bg-pingpong-dark text-white py-16 lg:py-20">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <div class="w-12 h-12 rounded-2xl bg-pingpong-yellow text-pingpong-dark flex items-center justify-center text-2xl mx-auto mb-4">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black">수업 후 정리 체크리스트</h2>
+                    <p class="text-slate-400 text-sm mt-2">모든 항목을 완료하고 체크 표시를 눌러 주세요! <span id="cleanup-progress" class="text-pingpong-yellow font-bold">(0/3 완료)</span></p>
+                </div>
+
+                <div class="space-y-4">
+                    <label class="flex items-center gap-4 p-5 rounded-2xl bg-slate-800 border border-slate-700 hover:border-pingpong-yellow cursor-pointer transition-all select-none">
+                        <input type="checkbox" class="cleanup-check w-6 h-6 rounded accent-amber-400 shrink-0">
+                        <div>
+                            <div class="font-bold text-white text-base">리벳 툴(분해 도구)로 안전하게 로봇 분해하기</div>
+                            <div class="text-xs text-slate-400 mt-0.5">무리하게 힘을 주지 않고 리벳 툴을 사용해 부품을 분리합니다.</div>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center gap-4 p-5 rounded-2xl bg-slate-800 border border-slate-700 hover:border-pingpong-yellow cursor-pointer transition-all select-none">
+                        <input type="checkbox" class="cleanup-check w-6 h-6 rounded accent-amber-400 shrink-0">
+                        <div>
+                            <div class="font-bold text-white text-base">모든 큐브의 노란 전원 버튼 길게 눌러 OFF 확인하기</div>
+                            <div class="text-xs text-slate-400 mt-0.5">LED 불빛이 완전히 꺼져있는지 반드시 확인해 주세요.</div>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center gap-4 p-5 rounded-2xl bg-slate-800 border border-slate-700 hover:border-pingpong-yellow cursor-pointer transition-all select-none">
+                        <input type="checkbox" class="cleanup-check w-6 h-6 rounded accent-amber-400 shrink-0">
+                        <div>
+                            <div class="font-bold text-white text-base">교구 상자에 처음 상태 그대로 부품 정리하기</div>
+                            <div class="text-xs text-slate-400 mt-0.5">빠진 부품이 없는지 확인하고 뚜껑을 닫아 제자리에 둡니다.</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="cleanup-complete" class="hidden mt-6 p-4 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-center font-bold text-sm">
+                    <i class="fa-solid fa-party-horn mr-2"></i> 정리 완료! 오늘 AI · 자율주행 핑퐁로봇 체험 수고 많았습니다!
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-500 py-6 text-center text-xs border-t border-slate-900">
+        <div class="max-w-7xl mx-auto px-4">
+            슬기로운 핑퐁로봇 AI·자율주행 체험 교육 페이지
+        </div>
+    </footer>
+
+
+    <button type="button" id="back-to-top" aria-label="맨 위로 이동"
+        class="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-full bg-pingpong-yellow text-pingpong-dark shadow-lg shadow-black/25 flex items-center justify-center hover:bg-amber-400">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // 1. Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            const isOpen = mobileMenu.classList.toggle('hidden') === false;
+            mobileBtn.setAttribute('aria-expanded', String(isOpen));
+            mobileBtn.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 2. AI 4 Levels Tabs
+        const aiData = {
+            1: { badge: '01 LEVEL', title: '단순 제어 프로그램 탑재', desc: '가전제품 등에 탑재된 지극히 단순한 제어 프로그램으로서의 인공지능입니다. 정해진 규칙에 따라 작동합니다.' },
+            2: { badge: '02 LEVEL', title: '고전적인 인공지능', desc: '레벨 1에 비해 행동 패턴이 다채로우며 장기 프로그램이나 청소 로봇, 질문에 대답하는 인공지능 등이 해당합니다.' },
+            3: { badge: '03 LEVEL', title: '기계학습을 받아들인 인공지능', desc: '검색엔진에 내장되어 있거나 빅데이터를 바탕으로 자동적 판단을 하는 인공지능입니다. 구글, 유튜브 추천 등이 대표적입니다.' },
+            4: { badge: '04 LEVEL', title: '딥러닝을 받아들인 인공지능', desc: '기계학습을 할 때 데이터를 나타내기 위해 사용되는 입력값 자체를 스스로 학습하는 특징을 가지고 있습니다.' }
+        };
+
+        const aiTabBtns = document.querySelectorAll('.ai-tab-btn');
+        const aiContent = document.getElementById('ai-content');
+
+        aiTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const level = btn.dataset.level;
+                aiTabBtns.forEach(b => {
+                    b.classList.remove('bg-pingpong-dark', 'text-pingpong-yellow', 'shadow');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                btn.classList.add('bg-pingpong-dark', 'text-pingpong-yellow', 'shadow');
+
+                const d = aiData[level];
+                aiContent.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="px-2.5 py-1 rounded-md bg-pingpong-yellow text-pingpong-dark font-black text-xs">${d.badge}</span>
+                        <h5 class="text-lg font-bold text-slate-900">${d.title}</h5>
+                    </div>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.desc}</p>
+                `;
+            });
+        });
+
+        // 3. Autonomous Driving 5 Stages Slider
+        const adData = [
+            { title: '0단계: 운전자가 직접 제어', desc: '모든 운전 조작(가속, 제동, 조향)을 운전자가 직접 수행하는 전통적인 차량입니다.', icon: 'fa-car-side' },
+            { title: '1단계: 가속·조향 일부 기능 보조', desc: '크루즈 컨트롤이나 차선 유지 보조 등 운전자의 일부 조작을 시스템이 돕습니다.', icon: 'fa-gauge' },
+            { title: '2단계: 차량·차선 인식해 자동 조절', desc: '도로 주행 시 앞 차량과 차선을 인식해 가감속 및 조향을 자동으로 보조합니다.', icon: 'fa-road' },
+            { title: '3단계: 일정 부분 자율주행 가능', desc: '고속도로 등 특정 조건에서 운전자 조작 없이 시스템이 자율주행을 수행합니다.', icon: 'fa-robot' },
+            { title: '4단계: 운전자 개입 없이 상황 통제 주행', desc: '대부분의 도로 상황에서 운전자의 개입 없이 시스템 스스로 상황을 통제해 주행합니다.', icon: 'fa-microchip' },
+            { title: '5단계: 운전자 없는 통합 자율주행', desc: '운전대나 페달 없이 모든 환경에서 스스로 주행 가능한 완전 자율주행 단계입니다.', icon: 'fa-wand-magic-sparkles' }
+        ];
+
+        const adSlider = document.getElementById('ad-slider');
+        const adBadge = document.getElementById('ad-level-badge');
+        const adTitle = document.getElementById('ad-title');
+        const adDesc = document.getElementById('ad-desc');
+        const adIcon = document.getElementById('ad-icon');
+
+        adSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            const info = adData[val];
+            adBadge.textContent = `${val}단계`;
+            adTitle.textContent = info.title;
+            adDesc.textContent = info.desc;
+            adIcon.innerHTML = `<i class="fa-solid ${info.icon}"></i>`;
+        });
+
+        // 4. HTML5 Canvas Drawing Bot Simulator
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('sim-status');
+        let animId = null;
+
+        let canvasW = 0, canvasH = 0;
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvasW = rect.width;
+            canvasH = rect.height;
+            canvasW = Math.round(rect.width * dpr);
+            canvasH = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawGrid();
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvasW, canvasH);
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1;
+            const step = 30;
+            for (let x = 0; x < canvasW; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvasH);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvasH; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvasW, y);
+                ctx.stroke();
+            }
+        }
+
+        function resetCanvas() {
+            if (animId) cancelAnimationFrame(animId);
+            drawGrid();
+            statusEl.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> 도형을 선택하여 실행해 보세요.';
+        }
+
+        function runMission(type) {
+            if (animId) cancelAnimationFrame(animId);
+            drawGrid();
+
+            let sides = 4, angleDeg = 90, stepLen = 110, startX, startY, label = '';
+            const cx = canvasW / 2;
+            const cy = canvasH / 2;
+
+            if (type === 'square') {
+                sides = 4; angleDeg = 90; stepLen = Math.min(canvasW, canvasH) * 0.42;
+                startX = cx - stepLen / 2;
+                startY = cy + stepLen / 2;
+                label = '사각형(5cm - 90° × 4회)';
+            } else if (type === 'triangle') {
+                sides = 3; angleDeg = 120; // Visual closed triangle
+                stepLen = Math.min(canvasW, canvasH) * 0.48;
+                startX = cx - stepLen / 2;
+                startY = cy + stepLen * 0.35;
+                label = '삼각형(5cm - 130° × 3회)';
+            } else if (type === 'star') {
+                sides = 5; angleDeg = 144; // Visual closed 5-point star
+                stepLen = Math.min(canvasW, canvasH) * 0.56;
+                startX = cx - stepLen / 2;
+                startY = cy - stepLen * 0.1;
+                label = '별5센티(5cm - 146° × 5회)';
+            }
+
+            statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> ${label} 실행 중...`;
+
+            let currentSide = 0;
+            let progress = 0;
+            const speed = 0.025;
+            let x = startX, y = startY;
+            let angle = (type === 'star') ? 0 : (type === 'triangle' ? 0 : -Math.PI / 2);
+
+            const pathPoints = [{ x, y }];
+
+            function animate() {
+                if (currentSide >= sides) {
+                    statusEl.innerHTML = `<i class="fa-solid fa-check mr-1"></i> ${label} 완료!`;
+                    return;
+                }
+
+                progress += speed;
+                const dist = stepLen * Math.min(progress, 1);
+                const nx = x + Math.cos(angle) * dist;
+                const ny = y + Math.sin(angle) * dist;
+
+                drawGrid();
+
+                // Draw completed path
+                ctx.strokeStyle = '#0F172A';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
+                for (let i = 1; i < pathPoints.length; i++) {
+                    ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
+                }
+                ctx.lineTo(nx, ny);
+                ctx.stroke();
+
+                // Draw Bot Indicator
+                ctx.save();
+                ctx.translate(nx, ny);
+                ctx.rotate(angle);
+                ctx.fillStyle = '#FFC107';
+                ctx.strokeStyle = '#0F172A';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-14, -14, 28, 28, 6);
+                ctx.fill();
+                ctx.stroke();
+                // Front arrow
+                ctx.fillStyle = '#0F172A';
+                ctx.beginPath();
+                ctx.moveTo(8, 0);
+                ctx.lineTo(-4, -6);
+                ctx.lineTo(-4, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                if (progress >= 1) {
+                    x = nx;
+                    y = ny;
+                    pathPoints.push({ x, y });
+                    angle += (angleDeg * Math.PI) / 180;
+                    if (type === 'triangle') angle = (pathPoints.length - 1) * (-120 * Math.PI / 180);
+                    currentSide++;
+                    progress = 0;
+                }
+
+                animId = requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        // 5. Cleanup Checklist
+        const checks = document.querySelectorAll('.cleanup-check');
+        const completeBanner = document.getElementById('cleanup-complete');
+        checks.forEach(ch => {
+            ch.addEventListener('change', () => {
+                const allChecked = Array.from(checks).every(c => c.checked);
+                completeBanner.classList.toggle('hidden', !allChecked);
+            });
+        });
+
+
+        // 6. 읽기 진행 바 & 맨 위로 버튼
+        const progressBar = document.getElementById('reading-progress');
+        const backToTop = document.getElementById('back-to-top');
+        function onScroll() {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            progressBar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+            backToTop.classList.toggle('show', window.scrollY > 600);
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // 7. 현재 보고 있는 섹션 메뉴 강조
+        const navLinks = document.querySelectorAll('header nav a[href^="#"]');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                navLinks.forEach(link => {
+                    const active = link.getAttribute('href') === '#' + entry.target.id;
+                    link.classList.toggle('text-pingpong-yellow', active);
+                    link.classList.toggle('bg-slate-800', active);
+                });
+            });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        ['hero', 'lesson1', 'lesson2', 'lesson3', 'cleanup'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) sectionObserver.observe(el);
+        });
+
+        // 8. 정리 체크리스트 진행 표시
+        const cleanupProgress = document.getElementById('cleanup-progress');
+        function updateCleanupProgress() {
+            const done = Array.from(checks).filter(c => c.checked).length;
+            cleanupProgress.textContent = `(${done}/${checks.length} 완료)`;
+        }
+        checks.forEach(ch => ch.addEventListener('change', updateCleanupProgress));
+        updateCleanupProgress();
+
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>
